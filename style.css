@@ -1,0 +1,364 @@
+lobby-window {
+    position: absolute;
+    inset: 0;
+
+    padding: 3vmin;
+    box-sizing: border-box;
+
+    display: grid;
+    grid-template-columns: 1fr 1fr auto 1fr 1fr;
+    grid-template-rows: repeat(7, 1fr);
+
+    --grid-layout-gap: 1px;
+    --gap: 3px;
+    --br: 15px;
+
+    gap: var(--grid-layout-gap);
+    font-family: sans-serif;
+}
+
+
+
+.controls { 
+    grid-row: 1 / 8;
+}
+.left {
+    grid-column: 1 / 3;
+}
+.right {
+    grid-column: 4 / 6;
+}
+.join {
+    grid-row: 6;
+    grid-column: 3;
+}
+
+/* ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ */
+/* ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ VIDEO AREA ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ */
+/* ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ */
+
+.video-area {
+    grid-column: 3;
+    grid-row: 3 / 6;
+    aspect-ratio: 640 / 480;
+    padding: var(--gap);
+    position: relative;
+    display: flex;
+}
+.video-area video {
+    width: 100%;
+    height: 100%;
+    background-color: black;
+    border-radius: var(--br);
+}
+
+.video-area .toggles {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+
+
+    gap: var(--gap);
+    padding: calc(var(--gap) * 2);
+
+}
+.video-area .toggles access-button {
+    aspect-ratio: 1;
+}
+
+.video-area .permission-button {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+}
+
+.video-area video[mirror] {
+    transform: scaleX(-1);
+}
+
+
+/* ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ */
+/* ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ HEADER ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ */
+/* ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ */
+
+.header {
+    grid-column: 3;
+    grid-row: 2;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    gap: 1em;
+}
+.logo-area {
+    grid-column: 3;
+    grid-row: 1;
+    position: relative;
+}
+.logo-area squidly-loader {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+}
+.logo-area squidly-loader svg{
+    height: 70%;
+}
+.header h1, .header p {
+    margin: 0;
+}
+.header p {
+    font-size: 1.2em;
+}
+
+
+/* ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ */
+/* ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ DEVICES LIST ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ */
+/* ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ */
+
+
+.device-lists {
+    display: contents;
+}
+.device-lists > * {
+    opacity: 0;
+    pointer-events: none;
+}
+.device-lists[mode = "audioinput"] > grid-layout[key = "audioinput"],
+.device-lists[mode = "audiooutput"] > grid-layout[key = "audiooutput"],
+.device-lists[mode = "videoinput"] > grid-layout[key = "videoinput"]{
+    opacity: 1;
+    pointer-events: all;
+}
+
+/* ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ */
+/* ~~~~~~~~~~~~~~~~~~~~~~~~~~~ PERMISSIONS POPUP ~~~~~~~~~~~~~~~~~~~~~~~~~~~ */
+/* ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ */
+
+permissions-popup {
+    --br2: 2.5em;
+    --width: 26em;
+    --height: 35em;
+
+    opacity: 0;
+    visibility: hidden;
+
+    transition: opacity .2s ease-in-out, visibility .2s;
+
+    position: absolute;
+    inset: 0;
+    display: grid;
+    grid-template-columns: 1fr;
+    grid-template-rows: 1fr;
+    background: #00000050;
+
+    padding: calc((100vh - var(--height)) / 2) calc((100vw - var(--width)) / 2);
+}
+permissions-popup[open] {
+    opacity: 1;
+    visibility: visible;
+}
+
+permissions-popup .background {
+    grid-row: 1;
+    grid-column: 1;
+    backdrop-filter: blur(10px);
+    background: #ffffffc4;
+    border: 1px solid #d4d4d4;
+    box-shadow: 2px 2px 20px #00000021;
+    border-radius: var(--br2);
+    z-index: 10;
+}
+
+permissions-popup:not([mode="camera"]) camera,
+permissions-popup:not([mode="microphone"]) microphone,
+permissions-popup:not([mode="camera"]) .camera,
+permissions-popup:not([mode="microphone"]) .microphone {
+    display: none;
+}
+
+permissions-popup .message {
+    grid-row: 1;
+    grid-column: 1;
+    z-index: 20;
+
+    padding: 2em;
+
+    display: grid;
+    grid-template-rows: auto 1fr auto auto;
+    gap: 5px;
+    text-align: center;
+    justify-items: center;
+
+    position: relative;
+}
+
+permissions-popup .message i-c {
+    font-size: 4em;
+}
+
+permissions-popup p {
+    margin: 0;
+    font-size: 1.2em;
+}
+
+permissions-popup camera,
+permissions-popup microphone,
+permissions-popup usermedia {
+    font-size: 1.1em;
+    width: 100%;
+    padding: 3em 0;
+    border: none;
+    border-radius: var(--br);
+    background-color: #0b57d0;
+    color: white;
+}
+permissions-popup usermedia:last-of-type  {
+    background-color: #fff;
+    color: #0b57d0;
+    border: 1px solid #0b57d0;
+}
+
+permissions-popup .close-button {
+    position: absolute;
+    top: 0;
+    right: 0;
+    margin: 5px;
+    --br3: calc(var(--br2) - 4px);
+    width: calc(var(--br3) * 2);
+    height: calc(var(--br3) * 2);
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+permissions-popup .close-button:before {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    border: 1px solid rgba(128, 128, 128, 0.574);
+    background-color: rgba(128, 128, 128, 0.292);
+    border-radius: var(--br3);
+    content: " ";
+    transition: opacity 0.3s;
+}
+
+permissions-popup .close-button:hover:before {
+    opacity: 1;
+}
+
+
+
+
+/* ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ */
+/* ~~~~~~~~~~~~~~~~~~~~~~~~~~~~ GRID ICON STYLES ~~~~~~~~~~~~~~~~~~~~~~~~~~~~ */
+/* ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ */
+
+lobby-window .grid-icon .content ,
+lobby-window .grid-icon[color-theme='action'] .content {
+    flex-direction: column !important;
+    padding: calc(var(--_cpad-top) * 2);
+    padding-top: calc(var(--_cpad-top) * 2 + var(--top-padding));
+    /* font-size: 0.8em; */
+}
+
+.grid-icon[color-theme="green"],
+.grid-icon[color-theme="purple"],
+.grid-icon[color-theme="gray"],
+.grid-icon[color-theme="blue"],
+.grid-icon[color-theme="action"] {
+    --text: white;
+    --icon-color: #ffffffde;
+    --icon-color-hover: white;
+}
+
+.grid-icon[color-theme="green"] .content .display-value,
+.grid-icon[color-theme="purple"] .content .display-value,
+.grid-icon[color-theme="blue"] .content .display-value,
+lobby-window .grid-icon[color-theme='action'] .content .display-value {
+    font-weight: bold;
+}
+
+
+.grid-icon[color-theme="green"] {
+    --main: #6cbe45;
+    --main-hover: #58ab32;
+    --main-active: #469521;
+    
+    --tab: #1e7b3d;
+    --tab-hover: #14652f;
+    --tab-active: #0c4e22;
+
+    --outline: #004116;
+}
+
+.grid-icon[color-theme="purple"] {
+    --main: #8351a1;
+    --main-hover: #9b59b6;
+    --main-active: #7e3d99;
+
+    --tab: #653687;
+    --tab-hover: #5a2e7a;
+    --tab-active: #4b2368;
+
+    --outline: #3a1f4b;
+}
+
+.grid-icon[color-theme="blue"] {
+    --main: #589fd7;
+    --main-hover: #4887b8;
+    --main-active: #3c7aab;
+
+    --tab: #2877ad;
+    --tab-hover: #20628e;
+    --tab-active: #184e72;
+
+    --outline: #0d2c41;
+}
+
+.grid-icon[color-theme="join"] {
+    --main: #465ca9;
+    --main-hover: #3f4f8a;
+    --main-active: #354472;
+    --outline: #4b89c6;
+}
+
+.grid-icon[color-theme="gray"] {
+    --main: #696969c4;
+    --main-hover: #696969e1;
+    --main-active:  #696969ef;
+    --outline: white;
+}
+
+.grid-icon[color-theme="join"] .content {
+    font-size: 2em;
+}
+.grid-icon[color-theme="join"] .content .display-value {
+    font-weight: bold;
+}
+
+lobby-window .grid-icon[color-theme='action'],
+lobby-window .grid-icon[color-theme='gray'] {
+    --outline: black;
+    --i-color-1: transparent;
+    --i-color-2: transparent;
+}
+
+lobby-window .grid-icon[no-permission][color-theme='action'] {
+    --i-color-1: #ffd500;
+    --i-color-2: black;
+}
+.grid-icon[no-permission][color-theme="gray"] {
+    opacity: 0.4;
+    pointer-events: none;
+}
+
+
+.grid-icon[flip] .symbol {
+    transform: scaleX(-1);
+}
