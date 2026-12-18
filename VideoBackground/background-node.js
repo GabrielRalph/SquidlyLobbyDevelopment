@@ -223,6 +223,12 @@ class BackgroundNode extends VideoNode {
 
   threshold = 0.9;
 
+  /**
+   * Debug toggle for measuring the blur's GPU cost. When true, blur mode still runs
+   * segmentation but skips the blur filter and sends the plain downscaled frame.
+   */
+  skipFilter = false;
+
 
   /**
    * @param {object} [options]
@@ -380,6 +386,8 @@ class BackgroundNode extends VideoNode {
    * @param {boolean} maskIsBackground
    */
   #blurFrame(mask, maskIsBackground) {
+    if (this.skipFilter) return this.#frame;
+
     // The blur shares the segmenter's WebGL context, so it reads the mask straight
     // from its GPU texture: no copy to the CPU and back.
     const blur = this.#getBlur(this.#model.gl);
