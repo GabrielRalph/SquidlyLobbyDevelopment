@@ -1,0 +1,3 @@
+[submodule "SquidlyUtilities"]
+	path = SquidlyUtilities
+	url = https://github.com/GabrielRalph/SquidlyUtilities.git
