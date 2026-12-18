@@ -3,7 +3,7 @@ import { BackgroundNode } from "./VideoBackground/background-node.js";
 
 const SquidlySG = new StreamGraph()
 
-const bg = new BackgroundNode({model: "standard", processingWidth: 640, blurRadius: 20})
+const bg = new BackgroundNode({model: "lightweight", processingWidth: 640, blurRadius: 20})
 bg.setMode("blur");
 bg.threshold = 0.5;
 window.bg = bg;
