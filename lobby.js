@@ -1,14 +1,15 @@
-import { ShadowElement } from "../SvgPlus/shadow-element.js";
-import * as Devices from "../Utilities/device-manager-2.js";
-import { GridIcon, GridLayout } from "../Utilities/GridLayout/grid-icons.js";
-import { AccessButton } from "../Utilities/Buttons/access-buttons.js";
-import { SvgPlus } from "../SvgPlus/4.js";
-import { Icon } from "../Utilities/GridLayout/icons.js";
+import { GridIcon, GridLayout } from "./SquidlyUtilities/GridLayout/grid-icons.js";
+import { ShadowElement } from "./SquidlyUtilities/SvgPlus/shadow-element.js";
+import * as Devices from "./SquidlyUtilities/StreamsAndDevices/device-manager.js";
+import { Icon } from "./SquidlyUtilities/Icons/icons.js";
+import { SvgPlus } from "./SquidlyUtilities/SvgPlus/4.js";
+import "./SquidlyUtilities/access-buttons.js";
+import SquidlySG from "./squidly-stream.js";
+
 
 class GL extends GridLayout {
     getBorderStyle() {
         let [br, bc] = super.getBorderStyle();
-        // console.log(br, bc);
         return [15, 4];
     }
 }
@@ -74,11 +75,8 @@ class PermissionsPopup extends SvgPlus {
     }
 }
 
-class LobbyWindow extends ShadowElement {
-    #selectedDevices = {};
 
-    /** @type {MediaStream} */
-    #stream = null;
+class LobbyWindow extends ShadowElement {
 
     #initial = true;
 
@@ -90,6 +88,7 @@ class LobbyWindow extends ShadowElement {
             autoplay: true,
         });
         v.muted = true;
+        v.srcObject = SquidlySG.output
         this.video = v;
 
         this.videoIcons = GL.byName(
@@ -211,24 +210,25 @@ class LobbyWindow extends ShadowElement {
     
     updateDeviceLists() {
         const deviceList = Devices.getState();
-        console.log("CHANGE", deviceList)
-        this.deviceLists.innerHTML = "";
-        const deviceState = this.deviceState;
+        const {selectedDevices, deviceState} = this;
 
+        this.deviceLists.innerHTML = "";
         let closePopup = null;
         for (let key in this.deviceIcons) {
             let icon = DEVICE_TO_ICON[key]
             const {devices, permission} = deviceList[key];
 
-            const selectedDeviceID = this.#selectedDevices[key] ?? null;
+            const selectedDeviceID = selectedDevices[key]
             const selectedDevice = devices.find(d => d.deviceId == selectedDeviceID)
-            if (!selectedDevice) this.#selectedDevices[key] = null;
-
+            if (selectedDeviceID && !selectedDevice) {
+                this.removeTrack(key)
+            }
 
             if (permission && this.permissionsPopup.isOpen && key == this.permissionsPopup.mode) {
                 closePopup = key;
             }
 
+            // Update icon states
             [this.deviceIcons[key], this.videoIcons[key]]
             .filter(Boolean).forEach(i => {
                 i.symbol = permission && deviceState[key] ? icon : icon + "-off";
@@ -249,12 +249,13 @@ class LobbyWindow extends ShadowElement {
             }]), 0, 0)
         }
 
-   
-        if ((deviceList.audioinput.permission || deviceList.videoinput.permission) && 
-            !this.#stream) {
-            this.requestMedia(deviceList.audioinput.permission, deviceList.videoinput.permission)
+        if (deviceList.audioinput.permission && !SquidlySG.input.audioTrack) {
+            SquidlySG.input.getAudio()
         }
-        
+
+        if (deviceList.videoinput.permission && !SquidlySG.input.videoTrack) {
+            SquidlySG.input.getVideo()
+        }
 
         this.videoIcons.mirror.disabled = !deviceList.videoinput.permission;
 
@@ -265,48 +266,15 @@ class LobbyWindow extends ShadowElement {
     }
 
 
-    async requestMedia(audio, video) {
-        audio = typeof audio == "string" ? {
-            deviceId: {
-                exact: audio,
-            },
-        } : audio;
-        video = typeof video == "string" ? {
-            deviceId: {
-                exact: video,
-            },
-        } : video;
 
-        const stream = await window.navigator.mediaDevices.getUserMedia({audio, video});
-        this.#stream = stream;
-
-        const videoTrack = stream.getVideoTracks()[0];
-        const audioTrack = stream.getAudioTracks()[0];
-
-        
-
-        if (videoTrack) {
-            this.#selectedDevices.videoinput = videoTrack.getSettings().deviceId
-            videoTrack.addEventListener("ended", () => {
-                console.log(this.#stream.getVideoTracks());
-            });
-        }
-
-        if (audioTrack) {
-            this.#selectedDevices.audioinput = audioTrack.getSettings().deviceId;
-        }
-
-        this.video.srcObject = stream;
-        this.updateDeviceLists();
+    removeTrack(key) {
+        if (key == "videoinput") SquidlySG.input.removeVideo()
+        else if (key == "audioinput") SquidlySG.input.removeAudio()
     }
     
     toggleDeviceState(key) {
-        const state = this.deviceState[key];
-        if (this.#stream) {
-            if (key == "videoinput") this.#stream.getVideoTracks()[0].enabled = !state;
-            if (key == "audioinput") this.#stream.getAudioTracks()[0].enabled = !state;
-        }
-        this.updateDeviceLists();
+        key += "Enabled"
+        SquidlySG.input[key] = !SquidlySG.input[key]
     }
 
     toggleMirror() {
@@ -315,16 +283,19 @@ class LobbyWindow extends ShadowElement {
     }
 
     get deviceState() {
-        let result = {
-            videoinput: false,
-            audioinput: false,
+        return {
+            videoinput: SquidlySG.input.videoTrack,
+            audioinput: SquidlySG.input.audioTrack,
             audiooutput: false
         }
-        if (this.#stream) {
-            result.videoinput = this.#stream.getVideoTracks()[0]?.enabled;
-            result.audioinput = this.#stream.getAudioTracks()[0]?.enabled;
+    }
+
+    get selectedDevices() {
+        return {
+            videoinput: SquidlySG.input.videoID,
+            audioinput: SquidlySG.input.audioID,
+            audiooutput: null
         }
-        return result;
     }
 
     static get usedStyleSheets() {
